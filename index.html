@@ -2,8 +2,8 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Abraham Construction - 30 Labours & Attendance Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Abraham Construction - Mobile Attendance Sheet</title>
   <style>
     :root {
       --primary: #1e3a8a;
@@ -27,81 +27,104 @@
       margin: 0;
       padding: 0;
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.35;
+      overflow-x: hidden;
     }
 
-    /* Top App Bar */
+    /* Compact Mobile-Friendly Header */
     header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
-      padding: 16px 24px;
+      padding: 10px 12px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      min-width: 0;
     }
 
     .brand-badge {
       background: var(--accent);
       color: #111827;
       font-weight: 800;
-      font-size: 18px;
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
+      font-size: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
     }
 
     .brand h1 {
-      font-size: 20px;
-      letter-spacing: 0.3px;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand p {
-      font-size: 12px;
+      font-size: 11px;
       color: #cbd5e1;
     }
 
     .header-actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .header-actions input[type="month"] {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 700;
+      font-size: 12px;
+      background: #fff;
+      color: var(--text);
     }
 
     button {
       border: none;
-      border-radius: 7px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
     }
 
-    button:hover {
-      transform: translateY(-1px);
-      filter: brightness(0.97);
+    button:active {
+      transform: scale(0.97);
     }
 
     .btn-primary {
@@ -112,6 +135,7 @@
     .btn-light {
       background: #ffffff;
       color: var(--primary-dark);
+      border: 1px solid var(--border);
     }
 
     .btn-success {
@@ -122,49 +146,114 @@
     .btn-danger {
       background: var(--danger);
       color: #ffffff;
-      padding: 6px 10px;
-      font-size: 12px;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 5px 8px;
+      font-size: 11px;
     }
 
     .container {
-      max-width: 1500px;
-      margin: 20px auto;
-      padding: 0 16px 40px;
+      width: 100%;
+      max-width: 1400px;
+      margin: 10px auto;
+      padding: 0 8px 30px;
     }
 
-    /* Summary Cards */
+    /* Mobile-Optimized Editable Summary Cards (First SS Fix) */
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    .summary-header span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .summary-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      header {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 12px 20px;
+      }
     }
 
     .card {
       background: var(--card);
-      border-radius: 10px;
-      padding: 16px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.07);
+      border-radius: 9px;
+      padding: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
       border: 1px solid #e2e8f0;
     }
 
-    .card .label {
-      font-size: 12px;
+    .card.span-2 {
+      grid-column: span 2;
+    }
+
+    @media (min-width: 768px) {
+      .card.span-2 {
+        grid-column: span 1;
+      }
+    }
+
+    .card-label-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 10px;
       text-transform: uppercase;
       color: var(--muted);
       font-weight: 700;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+      padding: 1px 2px;
+      border-radius: 4px;
     }
 
-    .card .value {
-      font-size: 24px;
+    .card-label-input:focus {
+      outline: 1px solid var(--primary);
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .card-val-wrap {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .rupee-prefix {
+      font-size: 18px;
       font-weight: 800;
-      margin-top: 6px;
+    }
+
+    .card-val-input {
+      width: 100%;
+      border: 1px dashed transparent;
+      background: transparent;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 2px 4px;
+      border-radius: 5px;
+    }
+
+    .card-val-input:hover,
+    .card-val-input:focus {
+      border-color: var(--primary);
+      background: #f8fafc;
+      outline: none;
     }
 
     .val-blue { color: var(--primary); }
@@ -172,56 +261,25 @@
     .val-red { color: var(--danger); }
     .val-green { color: var(--success); }
 
-    /* Add Labour Form */
-    .form-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) auto;
-      gap: 10px;
-      align-items: end;
-      margin-bottom: 18px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .field input, .field select {
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-    }
-
-    .field input:focus, .field select:focus {
-      outline: 2px solid var(--primary);
-      border-color: var(--primary);
-    }
-
     /* Toolbar above sheet */
     .sheet-toolbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 8px;
+      background: var(--card);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
     }
 
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      font-size: 12px;
+      gap: 8px;
+      font-size: 11px;
       color: var(--muted);
       align-items: center;
     }
@@ -229,103 +287,102 @@
     .legend span {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       font-weight: 600;
     }
 
     .pill {
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 4px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .p-full { background: var(--success-bg); color: var(--success); }
     .p-half { background: var(--warn-bg); color: var(--warn); }
     .p-abs { background: var(--danger-bg); color: var(--danger); }
 
-    /* Excel-style 30-box table */
+    /* Mobile-Friendly Attendance Table */
     .table-wrap {
+      width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--card);
-      border-radius: 10px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      max-height: 70vh;
+      overflow-y: auto;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
-      min-width: 1480px;
+      font-size: 12px;
+      min-width: 1360px;
     }
 
     th, td {
       border: 1px solid var(--border);
       text-align: center;
-      padding: 6px 4px;
+      padding: 4px 3px;
       white-space: nowrap;
     }
 
     thead th {
       background: #e2e8f0;
       color: var(--text);
-      font-weight: 700;
+      font-weight: 800;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 15;
+      height: 32px;
     }
 
-    /* Sticky left columns */
+    /* Sticky left columns for mobile horizontal swipe */
     .col-sno {
       position: sticky;
       left: 0;
       background: #f8fafc;
-      z-index: 5;
-      width: 42px;
-      font-weight: 700;
+      z-index: 10;
+      width: 30px;
+      min-width: 30px;
+      font-weight: 800;
+      font-size: 11px;
     }
 
     .col-name {
       position: sticky;
-      left: 42px;
+      left: 30px;
       background: #f8fafc;
-      z-index: 5;
+      z-index: 10;
       text-align: left;
-      padding-left: 10px;
-      min-width: 165px;
-      font-weight: 700;
+      padding-left: 5px;
+      width: 122px;
+      min-width: 122px;
+      box-shadow: 2px 0 4px rgba(0,0,0,0.06);
     }
 
-    thead .col-sno, thead .col-name {
-      z-index: 15;
+    thead .col-sno,
+    thead .col-name {
+      z-index: 25;
       background: #cbd5e1;
     }
 
-    tbody tr:hover td {
-      background-color: #f8fafc;
-    }
-
-    tbody tr:hover .col-sno,
-    tbody tr:hover .col-name {
-      background-color: #eef2ff;
-    }
-
-    /* 30 Day Attendance Boxes */
+    /* Touch-Friendly 30 Day Boxes */
     .day-cell {
-      width: 28px;
-      min-width: 28px;
-      height: 28px;
+      width: 34px;
+      min-width: 34px;
+      height: 34px;
       padding: 0 !important;
       cursor: pointer;
       font-weight: 800;
-      font-size: 11px;
+      font-size: 12px;
       user-select: none;
-      transition: transform 0.08s ease;
     }
 
     .day-cell:active {
-      transform: scale(0.92);
+      background-color: #cbd5e1;
     }
 
     .st-empty {
@@ -349,19 +406,19 @@
     }
 
     .name-input {
-      width: 150px;
-      padding: 4px 6px;
+      width: 112px;
+      padding: 5px 5px;
       border: 1px solid #cbd5e1;
       border-radius: 5px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text);
       background: #ffffff;
     }
 
     .role-input {
-      width: 95px;
-      padding: 4px 6px;
+      width: 82px;
+      padding: 5px 5px;
       border: 1px solid #cbd5e1;
       border-radius: 5px;
       font-size: 12px;
@@ -370,33 +427,39 @@
     }
 
     .num-input {
-      width: 82px;
-      padding: 4px 6px;
+      width: 72px;
+      padding: 5px 5px;
       border: 1px solid #cbd5e1;
       border-radius: 5px;
       text-align: right;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff;
+    }
+
+    .name-input:focus, .role-input:focus, .num-input:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
     }
 
     .amt-total {
-      font-weight: 700;
+      font-weight: 800;
       color: var(--primary);
       text-align: right;
-      padding-right: 8px !important;
+      padding-right: 6px !important;
+      min-width: 76px;
     }
 
     .amt-adv {
       color: var(--warn);
       font-weight: 700;
-      text-align: right;
-      padding-right: 8px !important;
     }
 
     .amt-bal {
       font-weight: 800;
       text-align: right;
-      padding-right: 8px !important;
+      padding-right: 6px !important;
+      min-width: 80px;
     }
 
     .bal-due {
@@ -410,27 +473,38 @@
     }
 
     tfoot td {
-      background: #f1f5f9;
+      background: #e2e8f0;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
+      position: sticky;
+      bottom: 0;
+      z-index: 12;
+    }
+
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
 
     .help-note {
-      margin-top: 12px;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
     }
 
     @media print {
-      header, .form-bar, .sheet-toolbar button, .col-action, .btn-danger {
+      header, .sheet-toolbar button, .col-action, .btn-danger, .bottom-bar button, .summary-header button {
         display: none !important;
       }
       body {
         background: #fff;
       }
-      .card, .table-wrap {
-        box-shadow: none;
-        border: 1px solid #999;
+      .table-wrap {
+        max-height: none;
+        overflow: visible;
       }
     }
   </style>
@@ -438,83 +512,86 @@
 <body>
 
   <header>
-    <div class="brand">
-      <div class="brand-badge">AC</div>
-      <div>
-        <h1>ABRAHAM CONSTRUCTION</h1>
-        <p>30 Labours • 30-Day Attendance Sheet • Total Payment • Advance • Balance</p>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-badge">AC</div>
+        <div>
+          <h1>ABRAHAM CONSTRUCTION</h1>
+          <p>Mobile Attendance & Payment Sheet</p>
+        </div>
       </div>
+      <input type="month" id="monthPicker" />
     </div>
     <div class="header-actions">
-      <input type="month" id="monthPicker" style="padding: 8px 10px; border-radius: 7px; border: none; font-weight: 600;" />
-      <button class="btn-success" onclick="exportCSV()">⬇ Excel (CSV)</button>
+      <button class="btn-success" onclick="exportCSV()">⬇ Excel</button>
       <button class="btn-light" onclick="window.print()">🖨 Print</button>
-      <button class="btn-primary" onclick="load30Labours()">+ 30 Labours Sheet</button>
+      <button class="btn-primary" onclick="load30Labours()">↻ Fresh 30 Sheet</button>
     </div>
   </header>
 
   <div class="container">
-    <!-- Top Summary Cards -->
-    <div class="summary-grid">
-      <div class="card">
-        <div class="label">Total Labours</div>
-        <div class="value val-blue" id="sumLabours">0</div>
-      </div>
-      <div class="card">
-        <div class="label">Total Days Worked</div>
-        <div class="value val-blue" id="sumDays">0</div>
-      </div>
-      <div class="card">
-        <div class="label">Total Labour Payment</div>
-        <div class="value val-green" id="sumTotalPay">₹0</div>
-      </div>
-      <div class="card">
-        <div class="label">Total Advance Paid</div>
-        <div class="value val-amber" id="sumAdvance">₹0</div>
-      </div>
-      <div class="card">
-        <div class="label">Net Balance Payable</div>
-        <div class="value val-red" id="sumBalance">₹0</div>
-      </div>
+    <!-- Editable Summary Cards (Tap any card number/title to edit manually) -->
+    <div class="summary-header">
+      <span>📊 Summary (Tap number to edit manually)</span>
+      <button class="btn-light" style="padding:3px 8px; font-size:11px;" onclick="resetCardOverrides()">↺ Auto Calculate</button>
     </div>
 
-    <!-- Add New Labour Form -->
-    <form class="card form-bar" id="addLabourForm" onsubmit="addLabour(event)">
-      <div class="field">
-        <label for="labName">Labour Name *</label>
-        <input type="text" id="labName" placeholder="e.g. Ramesh Kumar" required />
+    <div class="summary-grid">
+      <div class="card">
+        <input class="card-label-input" id="lblLabours" value="TOTAL LABOURS" onchange="saveCardMeta()" />
+        <div class="card-val-wrap">
+          <input type="number" class="card-val-input val-blue" id="sumLabours" onchange="overrideCard('labours', this.value)" />
+        </div>
       </div>
-      <div class="field">
-        <label for="labRole">Work / Skill</label>
-        <input type="text" id="labRole" placeholder="e.g. Mason / Helper / Bar Bender" />
+
+      <div class="card">
+        <input class="card-label-input" id="lblDays" value="TOTAL DAYS WORKED" onchange="saveCardMeta()" />
+        <div class="card-val-wrap">
+          <input type="number" step="0.5" class="card-val-input val-blue" id="sumDays" onchange="overrideCard('days', this.value)" />
+        </div>
       </div>
-      <div class="field">
-        <label for="labRate">Daily Wage Rate (₹) *</label>
-        <input type="number" id="labRate" min="1" step="1" placeholder="e.g. 600" required />
+
+      <div class="card">
+        <input class="card-label-input" id="lblPay" value="TOTAL LABOUR PAYMENT" onchange="saveCardMeta()" />
+        <div class="card-val-wrap val-green">
+          <span class="rupee-prefix">₹</span>
+          <input type="number" class="card-val-input val-green" id="sumTotalPay" onchange="overrideCard('pay', this.value)" />
+        </div>
       </div>
-      <div class="field">
-        <label for="labAdvance">Advance Payment (₹)</label>
-        <input type="number" id="labAdvance" min="0" step="1" value="0" />
+
+      <div class="card">
+        <input class="card-label-input" id="lblAdv" value="TOTAL ADVANCE PAID" onchange="saveCardMeta()" />
+        <div class="card-val-wrap val-amber">
+          <span class="rupee-prefix">₹</span>
+          <input type="number" class="card-val-input val-amber" id="sumAdvance" onchange="overrideCard('adv', this.value)" />
+        </div>
       </div>
-      <button type="submit" class="btn-primary" style="height: 38px;">+ Add Labour</button>
-    </form>
+
+      <div class="card span-2">
+        <input class="card-label-input" id="lblBal" value="NET BALANCE PAYABLE" onchange="saveCardMeta()" />
+        <div class="card-val-wrap val-red">
+          <span class="rupee-prefix">₹</span>
+          <input type="number" class="card-val-input val-red" id="sumBalance" onchange="overrideCard('bal', this.value)" />
+        </div>
+      </div>
+    </div>
 
     <!-- Sheet Controls & Legend -->
     <div class="sheet-toolbar">
       <div class="legend">
-        <span>Click 1–30 box to cycle:</span>
-        <span><i class="pill p-full">P</i> Full Day (1.0)</span>
-        <span><i class="pill p-half">H</i> Half Day (0.5)</span>
-        <span><i class="pill p-abs">A</i> Absent (0)</span>
-        <span><i class="pill" style="background:#e2e8f0;color:#475569;">—</i> Blank</span>
+        <span>Box Tap:</span>
+        <span><i class="pill p-full">P</i> Full</span>
+        <span><i class="pill p-half">H</i> Half</span>
+        <span><i class="pill p-abs">A</i> Absent</span>
+        <span><i class="pill" style="background:#e2e8f0;color:#475569;">·</i> Blank</span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-light btn-sm" onclick="markAllPresent()">Mark All P (Day 1)</button>
-        <button class="btn-danger btn-sm" onclick="clearMonthData()">Reset 30 Rows</button>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-light" onclick="markAllPresent()">All P (Day 1)</button>
+        <button class="btn-danger" onclick="clearMonthData()">Reset All</button>
       </div>
     </div>
 
-    <!-- 30-Box Excel-Style Table -->
+    <!-- Mobile-Optimized 30-Box Attendance Table -->
     <div class="table-wrap">
       <table>
         <thead id="tableHead"></thead>
@@ -523,9 +600,10 @@
       </table>
     </div>
 
-    <p class="help-note">
-      * Tip: Yahan <strong>30 labours</strong> ke liye 30 rows di gayi hain. Kisi bhi labour ka naam, kaam, rate ya advance directly edit karein aur 1 se 30 box par click karke <strong>P (Full)</strong>, <strong>H (Half)</strong>, <strong>A (Absent)</strong> set karein.
-    </p>
+    <div class="bottom-bar">
+      <button class="btn-primary" onclick="addSingleRow()">+ 1 Labour Row Add Karein</button>
+      <p class="help-note">👈 Table ko left-right swipe karein • Naam, Rate, Advance aur upar ke Cards seedha tap karke edit karein.</p>
+    </div>
   </div>
 
   <script>
@@ -534,14 +612,44 @@
     const CYCLE = ["", "P", "H", "A"];
     const DAY_VAL = { "": 0, "P": 1, "H": 0.5, "A": 0 };
 
+    // Safe storage wrapper so Android APK WebView never fails if localStorage is restricted
+    const memoryFallback = {};
+    const safeStore = {
+      get(k) {
+        try {
+          return window.localStorage.getItem(k);
+        } catch (e) {
+          return memoryFallback[k] || null;
+        }
+      },
+      set(k, v) {
+        memoryFallback[k] = v;
+        try {
+          window.localStorage.setItem(k, v);
+        } catch (e) {}
+      }
+    };
+
     const monthPicker = document.getElementById("monthPicker");
     const now = new Date();
     monthPicker.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
     let labours = [];
+    let cardOverrides = {};
+    let cardLabels = {
+      labours: "TOTAL LABOURS",
+      days: "TOTAL DAYS WORKED",
+      pay: "TOTAL LABOUR PAYMENT",
+      adv: "TOTAL ADVANCE PAID",
+      bal: "NET BALANCE PAYABLE"
+    };
 
     function storageKey() {
-      return `abraham_construction_v2_${monthPicker.value}`;
+      return `abraham_mobile_v3_${monthPicker.value}`;
+    }
+
+    function metaKey() {
+      return `abraham_mobile_meta_${monthPicker.value}`;
     }
 
     function create30Labours() {
@@ -556,30 +664,66 @@
     }
 
     function loadData() {
-      const raw = localStorage.getItem(storageKey());
+      const raw = safeStore.get(storageKey());
       labours = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(labours) || labours.length < LABOURS_COUNT) {
-        const existing = Array.isArray(labours) ? labours : [];
-        const extra = Array.from({ length: LABOURS_COUNT - existing.length }, (_, i) => {
-          const idx = existing.length + i;
-          return {
-            id: `${Date.now()}_${idx}_${Math.random().toString(16).slice(2)}`,
-            name: `Labour ${idx + 1}`,
-            role: "General",
-            rate: 500,
-            advance: 0,
-            days: Array(DAYS_COUNT).fill("")
-          };
-        });
-        labours = [...existing, ...extra];
-        saveData();
+
+      if (!Array.isArray(labours) || labours.length === 0) {
+        labours = create30Labours();
+        saveData(false);
       }
+
+      const rawMeta = safeStore.get(metaKey());
+      if (rawMeta) {
+        try {
+          const parsed = JSON.parse(rawMeta);
+          cardOverrides = parsed.overrides || {};
+          if (parsed.labels) cardLabels = { ...cardLabels, ...parsed.labels };
+        } catch (e) {
+          cardOverrides = {};
+        }
+      } else {
+        cardOverrides = {};
+      }
+
+      document.getElementById("lblLabours").value = cardLabels.labours;
+      document.getElementById("lblDays").value = cardLabels.days;
+      document.getElementById("lblPay").value = cardLabels.pay;
+      document.getElementById("lblAdv").value = cardLabels.adv;
+      document.getElementById("lblBal").value = cardLabels.bal;
+
       renderHead();
       renderBody();
     }
 
-    function saveData() {
-      localStorage.setItem(storageKey(), JSON.stringify(labours));
+    function saveData(updateUI = true) {
+      safeStore.set(storageKey(), JSON.stringify(labours));
+      if (updateUI) renderSummaryAndFooter();
+    }
+
+    function saveCardMeta() {
+      cardLabels = {
+        labours: document.getElementById("lblLabours").value || "TOTAL LABOURS",
+        days: document.getElementById("lblDays").value || "TOTAL DAYS WORKED",
+        pay: document.getElementById("lblPay").value || "TOTAL LABOUR PAYMENT",
+        adv: document.getElementById("lblAdv").value || "TOTAL ADVANCE PAID",
+        bal: document.getElementById("lblBal").value || "NET BALANCE PAYABLE"
+      };
+      safeStore.set(metaKey(), JSON.stringify({ overrides: cardOverrides, labels: cardLabels }));
+    }
+
+    function overrideCard(key, val) {
+      if (val === "" || val === null) {
+        delete cardOverrides[key];
+      } else {
+        cardOverrides[key] = Number(val) || 0;
+      }
+      saveCardMeta();
+      renderSummaryAndFooter();
+    }
+
+    function resetCardOverrides() {
+      cardOverrides = {};
+      saveCardMeta();
       renderSummaryAndFooter();
     }
 
@@ -598,26 +742,16 @@
       return { days, totalPayment, advance, balance };
     }
 
-    function addLabour(e) {
-      e.preventDefault();
-      const name = document.getElementById("labName").value.trim();
-      const role = document.getElementById("labRole").value.trim() || "General";
-      const rate = Number(document.getElementById("labRate").value);
-      const advance = Number(document.getElementById("labAdvance").value) || 0;
-
-      if (!name || rate <= 0) return;
-
+    function addSingleRow() {
+      const idx = labours.length;
       labours.push({
-        id: Date.now() + Math.random().toString(16).slice(2),
-        name,
-        role,
-        rate,
-        advance,
+        id: `${Date.now()}_${idx}_${Math.random().toString(16).slice(2)}`,
+        name: `Labour ${idx + 1}`,
+        role: "General",
+        rate: 500,
+        advance: 0,
         days: Array(DAYS_COUNT).fill("")
       });
-
-      document.getElementById("addLabourForm").reset();
-      document.getElementById("labAdvance").value = "0";
       saveData();
       renderBody();
     }
@@ -632,12 +766,12 @@
 
     function updateName(labIndex, val) {
       labours[labIndex].name = val.trim() || `Labour ${labIndex + 1}`;
-      saveData();
+      saveData(false);
     }
 
     function updateRole(labIndex, val) {
       labours[labIndex].role = val.trim() || "General";
-      saveData();
+      saveData(false);
     }
 
     function updateRate(labIndex, val) {
@@ -653,7 +787,7 @@
     }
 
     function deleteLabour(labIndex) {
-      if (!confirm(`Kya aap "${labours[labIndex].name}" ko list se hatana chahte hain?`)) return;
+      if (!confirm(`"${labours[labIndex].name}" ko hatana hai?`)) return;
       labours.splice(labIndex, 1);
       saveData();
       renderBody();
@@ -669,8 +803,10 @@
     }
 
     function clearMonthData() {
-      if (!confirm("Is mahine ki sheet reset karke fresh 30 labours rows banani hain?")) return;
+      if (!confirm("Poori sheet reset karke fresh 30 rows banani hain?")) return;
       labours = create30Labours();
+      cardOverrides = {};
+      saveCardMeta();
       saveData();
       renderBody();
     }
@@ -678,6 +814,8 @@
     function load30Labours() {
       if (!confirm("30 labours ki fresh sheet load karein?")) return;
       labours = create30Labours();
+      cardOverrides = {};
+      saveCardMeta();
       saveData();
       renderBody();
     }
@@ -690,7 +828,7 @@
       document.getElementById("tableHead").innerHTML = `
         <tr>
           <th class="col-sno">#</th>
-          <th class="col-name">Labour Name (30)</th>
+          <th class="col-name">Labour Name</th>
           <th>Work</th>
           ${dayHeaders}
           <th>Days</th>
@@ -705,24 +843,12 @@
 
     function renderBody() {
       const tbody = document.getElementById("tableBody");
-      if (!labours.length) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="${DAYS_COUNT + 8}" style="padding: 28px; color: #64748b; font-weight: 600;">
-              "+ 30 Labours Sheet" par click karein.
-            </td>
-          </tr>
-        `;
-        renderSummaryAndFooter();
-        return;
-      }
-
       tbody.innerHTML = labours.map((lab, idx) => {
         const { days, totalPayment, advance, balance } = calcLabour(lab);
         const dayCells = lab.days.map((st, dIdx) => {
           const cls = st ? `st-${st}` : "st-empty";
           const label = st || "·";
-          return `<td class="day-cell ${cls}" onclick="cycleDay(${idx}, ${dIdx})" title="Day ${dIdx + 1}: ${escapeHtml(lab.name)}">${label}</td>`;
+          return `<td class="day-cell ${cls}" onclick="cycleDay(${idx}, ${dIdx})">${label}</td>`;
         }).join("");
 
         const balClass = balance > 0 ? "bal-due" : "bal-clear";
@@ -731,23 +857,23 @@
           <tr>
             <td class="col-sno">${idx + 1}</td>
             <td class="col-name">
-              <input class="name-input" type="text" value="${escapeHtml(lab.name)}" placeholder="Labour ${idx + 1} Name" onchange="updateName(${idx}, this.value)" />
+              <input class="name-input" type="text" value="${escapeHtml(lab.name)}" onchange="updateName(${idx}, this.value)" />
             </td>
             <td>
-              <input class="role-input" type="text" value="${escapeHtml(lab.role)}" placeholder="Work" onchange="updateRole(${idx}, this.value)" />
+              <input class="role-input" type="text" value="${escapeHtml(lab.role)}" onchange="updateRole(${idx}, this.value)" />
             </td>
             ${dayCells}
             <td style="font-weight:800;">${days}</td>
             <td>
-              <input class="num-input" type="number" min="0" value="${lab.rate}" onchange="updateRate(${idx}, this.value)" />
+              <input class="num-input" type="number" inputmode="numeric" min="0" value="${lab.rate}" onchange="updateRate(${idx}, this.value)" />
             </td>
             <td class="amt-total">${formatINR(totalPayment)}</td>
             <td>
-              <input class="num-input amt-adv" type="number" min="0" value="${advance}" onchange="updateAdvance(${idx}, this.value)" />
+              <input class="num-input amt-adv" type="number" inputmode="numeric" min="0" value="${advance}" onchange="updateAdvance(${idx}, this.value)" />
             </td>
             <td class="amt-bal ${balClass}">${formatINR(balance)}</td>
             <td class="col-action">
-              <button class="btn-danger" onclick="deleteLabour(${idx})" title="Delete">✕</button>
+              <button class="btn-danger" onclick="deleteLabour(${idx})">✕</button>
             </td>
           </tr>
         `;
@@ -770,22 +896,28 @@
         totalBal += c.balance;
       });
 
-      document.getElementById("sumLabours").textContent = labours.length;
-      document.getElementById("sumDays").textContent = totalDays;
-      document.getElementById("sumTotalPay").textContent = formatINR(totalPay);
-      document.getElementById("sumAdvance").textContent = formatINR(totalAdv);
-      document.getElementById("sumBalance").textContent = formatINR(totalBal);
+      const finalLabours = cardOverrides.labours !== undefined ? cardOverrides.labours : labours.length;
+      const finalDays = cardOverrides.days !== undefined ? cardOverrides.days : totalDays;
+      const finalPay = cardOverrides.pay !== undefined ? cardOverrides.pay : totalPay;
+      const finalAdv = cardOverrides.adv !== undefined ? cardOverrides.adv : totalAdv;
+      const finalBal = cardOverrides.bal !== undefined ? cardOverrides.bal : totalBal;
+
+      document.getElementById("sumLabours").value = finalLabours;
+      document.getElementById("sumDays").value = finalDays;
+      document.getElementById("sumTotalPay").value = finalPay;
+      document.getElementById("sumAdvance").value = finalAdv;
+      document.getElementById("sumBalance").value = finalBal;
 
       const blankDayCols = Array(DAYS_COUNT).fill("<td></td>").join("");
       document.getElementById("tableFoot").innerHTML = `
         <tr>
-          <td colspan="3" style="text-align:right; padding-right:10px;">GRAND TOTAL (${monthPicker.value}):</td>
+          <td colspan="3" style="text-align:right; padding-right:8px;">TOTAL (${monthPicker.value}):</td>
           ${blankDayCols}
-          <td>${totalDays}</td>
+          <td>${finalDays}</td>
           <td>—</td>
-          <td class="amt-total">${formatINR(totalPay)}</td>
-          <td class="amt-adv">${formatINR(totalAdv)}</td>
-          <td class="amt-bal ${totalBal > 0 ? "bal-due" : "bal-clear"}">${formatINR(totalBal)}</td>
+          <td class="amt-total">${formatINR(finalPay)}</td>
+          <td class="amt-adv" style="text-align:right; padding-right:6px;">${formatINR(finalAdv)}</td>
+          <td class="amt-bal ${finalBal > 0 ? "bal-due" : "bal-clear"}">${formatINR(finalBal)}</td>
           <td class="col-action"></td>
         </tr>
       `;
@@ -824,7 +956,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Abraham_Construction_30_Labours_${monthPicker.value}.csv`;
+      a.download = `Abraham_Construction_${monthPicker.value}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
