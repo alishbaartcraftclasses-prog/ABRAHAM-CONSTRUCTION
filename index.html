@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abraham Construction - 30 Labours & Attendance Manager</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #172554;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Top App Bar */
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #111827;
+      font-weight: 800;
+      font-size: 18px;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #111827;
+    }
+
+    .btn-light {
+      background: #ffffff;
+      color: var(--primary-dark);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .container {
+      max-width: 1500px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.07);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .card .value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .val-blue { color: var(--primary); }
+    .val-amber { color: var(--warn); }
+    .val-red { color: var(--danger); }
+    .val-green { color: var(--success); }
+
+    /* Add Labour Form */
+    .form-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input, .field select {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .field input:focus, .field select:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Toolbar above sheet */
+    .sheet-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      align-items: center;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .pill {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .p-full { background: var(--success-bg); color: var(--success); }
+    .p-half { background: var(--warn-bg); color: var(--warn); }
+    .p-abs { background: var(--danger-bg); color: var(--danger); }
+
+    /* Excel-style 30-box table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 1480px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      text-align: center;
+      padding: 6px 4px;
+      white-space: nowrap;
+    }
+
+    thead th {
+      background: #e2e8f0;
+      color: var(--text);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    /* Sticky left columns */
+    .col-sno {
+      position: sticky;
+      left: 0;
+      background: #f8fafc;
+      z-index: 5;
+      width: 42px;
+      font-weight: 700;
+    }
+
+    .col-name {
+      position: sticky;
+      left: 42px;
+      background: #f8fafc;
+      z-index: 5;
+      text-align: left;
+      padding-left: 10px;
+      min-width: 165px;
+      font-weight: 700;
+    }
+
+    thead .col-sno, thead .col-name {
+      z-index: 15;
+      background: #cbd5e1;
+    }
+
+    tbody tr:hover td {
+      background-color: #f8fafc;
+    }
+
+    tbody tr:hover .col-sno,
+    tbody tr:hover .col-name {
+      background-color: #eef2ff;
+    }
+
+    /* 30 Day Attendance Boxes */
+    .day-cell {
+      width: 28px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 !important;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 11px;
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+
+    .day-cell:active {
+      transform: scale(0.92);
+    }
+
+    .st-empty {
+      background: #ffffff;
+      color: #94a3b8;
+    }
+
+    .st-P {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .st-H {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .st-A {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .name-input {
+      width: 150px;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .role-input {
+      width: 95px;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 12px;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .num-input {
+      width: 82px;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .amt-total {
+      font-weight: 700;
+      color: var(--primary);
+      text-align: right;
+      padding-right: 8px !important;
+    }
+
+    .amt-adv {
+      color: var(--warn);
+      font-weight: 700;
+      text-align: right;
+      padding-right: 8px !important;
+    }
+
+    .amt-bal {
+      font-weight: 800;
+      text-align: right;
+      padding-right: 8px !important;
+    }
+
+    .bal-due {
+      background: #fef2f2 !important;
+      color: var(--danger);
+    }
+
+    .bal-clear {
+      background: #f0fdf4 !important;
+      color: var(--success);
+    }
+
+    tfoot td {
+      background: #f1f5f9;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .help-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media print {
+      header, .form-bar, .sheet-toolbar button, .col-action, .btn-danger {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .card, .table-wrap {
+        box-shadow: none;
+        border: 1px solid #999;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge">AC</div>
+      <div>
+        <h1>ABRAHAM CONSTRUCTION</h1>
+        <p>30 Labours • 30-Day Attendance Sheet • Total Payment • Advance • Balance</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <input type="month" id="monthPicker" style="padding: 8px 10px; border-radius: 7px; border: none; font-weight: 600;" />
+      <button class="btn-success" onclick="exportCSV()">⬇ Excel (CSV)</button>
+      <button class="btn-light" onclick="window.print()">🖨 Print</button>
+      <button class="btn-primary" onclick="load30Labours()">+ 30 Labours Sheet</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Top Summary Cards -->
+    <div class="summary-grid">
+      <div class="card">
+        <div class="label">Total Labours</div>
+        <div class="value val-blue" id="sumLabours">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Total Days Worked</div>
+        <div class="value val-blue" id="sumDays">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Total Labour Payment</div>
+        <div class="value val-green" id="sumTotalPay">₹0</div>
+      </div>
+      <div class="card">
+        <div class="label">Total Advance Paid</div>
+        <div class="value val-amber" id="sumAdvance">₹0</div>
+      </div>
+      <div class="card">
+        <div class="label">Net Balance Payable</div>
+        <div class="value val-red" id="sumBalance">₹0</div>
+      </div>
+    </div>
+
+    <!-- Add New Labour Form -->
+    <form class="card form-bar" id="addLabourForm" onsubmit="addLabour(event)">
+      <div class="field">
+        <label for="labName">Labour Name *</label>
+        <input type="text" id="labName" placeholder="e.g. Ramesh Kumar" required />
+      </div>
+      <div class="field">
+        <label for="labRole">Work / Skill</label>
+        <input type="text" id="labRole" placeholder="e.g. Mason / Helper / Bar Bender" />
+      </div>
+      <div class="field">
+        <label for="labRate">Daily Wage Rate (₹) *</label>
+        <input type="number" id="labRate" min="1" step="1" placeholder="e.g. 600" required />
+      </div>
+      <div class="field">
+        <label for="labAdvance">Advance Payment (₹)</label>
+        <input type="number" id="labAdvance" min="0" step="1" value="0" />
+      </div>
+      <button type="submit" class="btn-primary" style="height: 38px;">+ Add Labour</button>
+    </form>
+
+    <!-- Sheet Controls & Legend -->
+    <div class="sheet-toolbar">
+      <div class="legend">
+        <span>Click 1–30 box to cycle:</span>
+        <span><i class="pill p-full">P</i> Full Day (1.0)</span>
+        <span><i class="pill p-half">H</i> Half Day (0.5)</span>
+        <span><i class="pill p-abs">A</i> Absent (0)</span>
+        <span><i class="pill" style="background:#e2e8f0;color:#475569;">—</i> Blank</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-light btn-sm" onclick="markAllPresent()">Mark All P (Day 1)</button>
+        <button class="btn-danger btn-sm" onclick="clearMonthData()">Reset 30 Rows</button>
+      </div>
+    </div>
+
+    <!-- 30-Box Excel-Style Table -->
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+        <tfoot id="tableFoot"></tfoot>
+      </table>
+    </div>
+
+    <p class="help-note">
+      * Tip: Yahan <strong>30 labours</strong> ke liye 30 rows di gayi hain. Kisi bhi labour ka naam, kaam, rate ya advance directly edit karein aur 1 se 30 box par click karke <strong>P (Full)</strong>, <strong>H (Half)</strong>, <strong>A (Absent)</strong> set karein.
+    </p>
+  </div>
+
+  <script>
+    const DAYS_COUNT = 30;
+    const LABOURS_COUNT = 30;
+    const CYCLE = ["", "P", "H", "A"];
+    const DAY_VAL = { "": 0, "P": 1, "H": 0.5, "A": 0 };
+
+    const monthPicker = document.getElementById("monthPicker");
+    const now = new Date();
+    monthPicker.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+    let labours = [];
+
+    function storageKey() {
+      return `abraham_construction_v2_${monthPicker.value}`;
+    }
+
+    function create30Labours() {
+      return Array.from({ length: LABOURS_COUNT }, (_, i) => ({
+        id: `${Date.now()}_${i}_${Math.random().toString(16).slice(2)}`,
+        name: `Labour ${i + 1}`,
+        role: "General",
+        rate: 500,
+        advance: 0,
+        days: Array(DAYS_COUNT).fill("")
+      }));
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(storageKey());
+      labours = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(labours) || labours.length < LABOURS_COUNT) {
+        const existing = Array.isArray(labours) ? labours : [];
+        const extra = Array.from({ length: LABOURS_COUNT - existing.length }, (_, i) => {
+          const idx = existing.length + i;
+          return {
+            id: `${Date.now()}_${idx}_${Math.random().toString(16).slice(2)}`,
+            name: `Labour ${idx + 1}`,
+            role: "General",
+            rate: 500,
+            advance: 0,
+            days: Array(DAYS_COUNT).fill("")
+          };
+        });
+        labours = [...existing, ...extra];
+        saveData();
+      }
+      renderHead();
+      renderBody();
+    }
+
+    function saveData() {
+      localStorage.setItem(storageKey(), JSON.stringify(labours));
+      renderSummaryAndFooter();
+    }
+
+    function formatINR(num) {
+      return "₹" + Number(num || 0).toLocaleString("en-IN", { maximumFractionDigits: 1 });
+    }
+
+    function calcLabour(lab) {
+      let days = 0;
+      for (let i = 0; i < DAYS_COUNT; i++) {
+        days += DAY_VAL[lab.days[i] || ""] || 0;
+      }
+      const totalPayment = days * Number(lab.rate || 0);
+      const advance = Number(lab.advance || 0);
+      const balance = totalPayment - advance;
+      return { days, totalPayment, advance, balance };
+    }
+
+    function addLabour(e) {
+      e.preventDefault();
+      const name = document.getElementById("labName").value.trim();
+      const role = document.getElementById("labRole").value.trim() || "General";
+      const rate = Number(document.getElementById("labRate").value);
+      const advance = Number(document.getElementById("labAdvance").value) || 0;
+
+      if (!name || rate <= 0) return;
+
+      labours.push({
+        id: Date.now() + Math.random().toString(16).slice(2),
+        name,
+        role,
+        rate,
+        advance,
+        days: Array(DAYS_COUNT).fill("")
+      });
+
+      document.getElementById("addLabourForm").reset();
+      document.getElementById("labAdvance").value = "0";
+      saveData();
+      renderBody();
+    }
+
+    function cycleDay(labIndex, dayIndex) {
+      const current = labours[labIndex].days[dayIndex] || "";
+      const next = CYCLE[(CYCLE.indexOf(current) + 1) % CYCLE.length];
+      labours[labIndex].days[dayIndex] = next;
+      saveData();
+      renderBody();
+    }
+
+    function updateName(labIndex, val) {
+      labours[labIndex].name = val.trim() || `Labour ${labIndex + 1}`;
+      saveData();
+    }
+
+    function updateRole(labIndex, val) {
+      labours[labIndex].role = val.trim() || "General";
+      saveData();
+    }
+
+    function updateRate(labIndex, val) {
+      labours[labIndex].rate = Math.max(0, Number(val) || 0);
+      saveData();
+      renderBody();
+    }
+
+    function updateAdvance(labIndex, val) {
+      labours[labIndex].advance = Math.max(0, Number(val) || 0);
+      saveData();
+      renderBody();
+    }
+
+    function deleteLabour(labIndex) {
+      if (!confirm(`Kya aap "${labours[labIndex].name}" ko list se hatana chahte hain?`)) return;
+      labours.splice(labIndex, 1);
+      saveData();
+      renderBody();
+    }
+
+    function markAllPresent() {
+      if (!labours.length) return;
+      labours.forEach(l => {
+        if (!l.days[0]) l.days[0] = "P";
+      });
+      saveData();
+      renderBody();
+    }
+
+    function clearMonthData() {
+      if (!confirm("Is mahine ki sheet reset karke fresh 30 labours rows banani hain?")) return;
+      labours = create30Labours();
+      saveData();
+      renderBody();
+    }
+
+    function load30Labours() {
+      if (!confirm("30 labours ki fresh sheet load karein?")) return;
+      labours = create30Labours();
+      saveData();
+      renderBody();
+    }
+
+    function renderHead() {
+      let dayHeaders = "";
+      for (let d = 1; d <= DAYS_COUNT; d++) {
+        dayHeaders += `<th>${d}</th>`;
+      }
+      document.getElementById("tableHead").innerHTML = `
+        <tr>
+          <th class="col-sno">#</th>
+          <th class="col-name">Labour Name (30)</th>
+          <th>Work</th>
+          ${dayHeaders}
+          <th>Days</th>
+          <th>Rate (₹)</th>
+          <th>Total Pay</th>
+          <th>Advance</th>
+          <th>Balance</th>
+          <th class="col-action">Del</th>
+        </tr>
+      `;
+    }
+
+    function renderBody() {
+      const tbody = document.getElementById("tableBody");
+      if (!labours.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${DAYS_COUNT + 8}" style="padding: 28px; color: #64748b; font-weight: 600;">
+              "+ 30 Labours Sheet" par click karein.
+            </td>
+          </tr>
+        `;
+        renderSummaryAndFooter();
+        return;
+      }
+
+      tbody.innerHTML = labours.map((lab, idx) => {
+        const { days, totalPayment, advance, balance } = calcLabour(lab);
+        const dayCells = lab.days.map((st, dIdx) => {
+          const cls = st ? `st-${st}` : "st-empty";
+          const label = st || "·";
+          return `<td class="day-cell ${cls}" onclick="cycleDay(${idx}, ${dIdx})" title="Day ${dIdx + 1}: ${escapeHtml(lab.name)}">${label}</td>`;
+        }).join("");
+
+        const balClass = balance > 0 ? "bal-due" : "bal-clear";
+
+        return `
+          <tr>
+            <td class="col-sno">${idx + 1}</td>
+            <td class="col-name">
+              <input class="name-input" type="text" value="${escapeHtml(lab.name)}" placeholder="Labour ${idx + 1} Name" onchange="updateName(${idx}, this.value)" />
+            </td>
+            <td>
+              <input class="role-input" type="text" value="${escapeHtml(lab.role)}" placeholder="Work" onchange="updateRole(${idx}, this.value)" />
+            </td>
+            ${dayCells}
+            <td style="font-weight:800;">${days}</td>
+            <td>
+              <input class="num-input" type="number" min="0" value="${lab.rate}" onchange="updateRate(${idx}, this.value)" />
+            </td>
+            <td class="amt-total">${formatINR(totalPayment)}</td>
+            <td>
+              <input class="num-input amt-adv" type="number" min="0" value="${advance}" onchange="updateAdvance(${idx}, this.value)" />
+            </td>
+            <td class="amt-bal ${balClass}">${formatINR(balance)}</td>
+            <td class="col-action">
+              <button class="btn-danger" onclick="deleteLabour(${idx})" title="Delete">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      renderSummaryAndFooter();
+    }
+
+    function renderSummaryAndFooter() {
+      let totalDays = 0;
+      let totalPay = 0;
+      let totalAdv = 0;
+      let totalBal = 0;
+
+      labours.forEach(lab => {
+        const c = calcLabour(lab);
+        totalDays += c.days;
+        totalPay += c.totalPayment;
+        totalAdv += c.advance;
+        totalBal += c.balance;
+      });
+
+      document.getElementById("sumLabours").textContent = labours.length;
+      document.getElementById("sumDays").textContent = totalDays;
+      document.getElementById("sumTotalPay").textContent = formatINR(totalPay);
+      document.getElementById("sumAdvance").textContent = formatINR(totalAdv);
+      document.getElementById("sumBalance").textContent = formatINR(totalBal);
+
+      const blankDayCols = Array(DAYS_COUNT).fill("<td></td>").join("");
+      document.getElementById("tableFoot").innerHTML = `
+        <tr>
+          <td colspan="3" style="text-align:right; padding-right:10px;">GRAND TOTAL (${monthPicker.value}):</td>
+          ${blankDayCols}
+          <td>${totalDays}</td>
+          <td>—</td>
+          <td class="amt-total">${formatINR(totalPay)}</td>
+          <td class="amt-adv">${formatINR(totalAdv)}</td>
+          <td class="amt-bal ${totalBal > 0 ? "bal-due" : "bal-clear"}">${formatINR(totalBal)}</td>
+          <td class="col-action"></td>
+        </tr>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function exportCSV() {
+      const headers = [
+        "S.No", "Labour Name", "Work",
+        ...Array.from({ length: DAYS_COUNT }, (_, i) => `Day ${i + 1}`),
+        "Total Days", "Daily Rate", "Total Payment", "Advance", "Balance"
+      ];
+
+      const rows = labours.map((lab, idx) => {
+        const c = calcLabour(lab);
+        return [
+          idx + 1,
+          `"${lab.name.replace(/"/g, '""')}"`,
+          `"${lab.role.replace(/"/g, '""')}"`,
+          ...lab.days.map(d => d || ""),
+          c.days,
+          lab.rate,
+          c.totalPayment,
+          c.advance,
+          c.balance
+        ].join(",");
+      });
+
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Abraham_Construction_30_Labours_${monthPicker.value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    monthPicker.addEventListener("change", loadData);
+    loadData();
+  </script>
+</body>
+</html>
